@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HELT CARE — Personal Training auf höchstem Niveau</title>
+  <meta name="description" content="Premium Personal Training mit HELT CARE. Individuelle Trainingspläne, Online Coaching und Ernährungsberatung. Keine Ausreden — nur Ergebnisse." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─── RESET & BASE ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; cursor: none; }
+    html { scroll-behavior: smooth; background: #0a0a0a; }
+    body {
+      background: #0a0a0a;
+      color: #fff;
+      font-family: 'Outfit', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── CSS VARS ─── */
+    :root {
+      --accent: #00d4ff;
+      --accent-glow: rgba(0,212,255,0.15);
+      --bg: #0a0a0a;
+      --surface: #141414;
+      --text: #fff;
+      --muted: #8a8a8a;
+      --dim: #3a3a3a;
+    }
+
+    /* ─── GRAIN OVERLAY ─── */
+    body::after {
+      content: '';
+      position: fixed; top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)'/%3E%3C/svg%3E");
+      opacity: 0.038;
+      pointer-events: none;
+      z-index: 9997;
+      animation: grain 9s steps(12) infinite;
+    }
+    @keyframes grain {
+      0%,100%{transform:translate(0,0)} 10%{transform:translate(-2%,-3%)} 20%{transform:translate(3%,2%)}
+      30%{transform:translate(-1%,3%)} 40%{transform:translate(2%,-1%)} 50%{transform:translate(-3%,1%)}
+      60%{transform:translate(1%,-2%)} 70%{transform:translate(-2%,2%)} 80%{transform:translate(3%,-3%)}
+      90%{transform:translate(-1%,2%)}
+    }
+
+    /* ─── SCROLLBAR ─── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #0a0a0a; }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+    ::selection { background: rgba(0,212,255,0.2); color: #fff; }
+
+    /* ─── MOBILE: restore cursor ─── */
+    @media (pointer: coarse) { *, *::before, *::after { cursor: auto; } }
+
+    /* ─────────────────────────────
+       LOADER
+    ───────────────────────────── */
+    #loader {
+      position: fixed; inset: 0; z-index: 10000;
+      background: #0a0a0a;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.75rem;
+      transition: opacity 0.7s ease;
+    }
+    #loader.hidden { opacity: 0; pointer-events: none; }
+
+    .loader-line {
+      position: absolute; left: 15%; right: 15%; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0,212,255,0.4), transparent);
+      transform: scaleX(0); transform-origin: left;
+      animation: expandLine 0.7s cubic-bezier(0.16,1,0.3,1) forwards 0.1s;
+    }
+    .loader-line.top  { top: calc(50% - 4.5rem); }
+    .loader-line.bottom { bottom: calc(50% - 4.5rem); transform-origin: right; animation-delay: 0.15s; }
+    @keyframes expandLine { to { transform: scaleX(1); } }
+
+    .loader-brand {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.8rem, 9vw, 6.5rem);
+      letter-spacing: 0.22em;
+      display: flex; overflow: hidden;
+    }
+    .loader-brand span {
+      display: inline-block;
+      transform: translateY(100%);
+      opacity: 0;
+      animation: slideUp 0.55s cubic-bezier(0.16,1,0.3,1) forwards;
+    }
+    @keyframes slideUp { to { transform: translateY(0); opacity: 1; } }
+
+    .loader-progress-track {
+      width: clamp(120px,20vw,200px);
+      height: 1px;
+      background: rgba(255,255,255,0.06);
+      overflow: hidden;
+    }
+    .loader-progress-bar {
+      height: 100%;
+      background: var(--accent);
+      box-shadow: 0 0 8px rgba(0,212,255,0.8);
+      transform: scaleX(0); transform-origin: left;
+      animation: fillBar 2.1s ease-in-out forwards 0.3s;
+    }
+    @keyframes fillBar { to { transform: scaleX(1); } }
+
+    /* ─────────────────────────────
+       CURSOR
+    ───────────────────────────── */
+    #cursor-dot, #cursor-ring {
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9999;
+      border-radius: 50%;
+      transform: translate(-50%,-50%);
+    }
+    #cursor-dot {
+      width: 6px; height: 6px;
+      background: var(--accent);
+      box-shadow: 0 0 6px rgba(0,212,255,0.8);
+      transition: transform 0.1s ease;
+    }
+    #cursor-ring {
+      width: 34px; height: 34px;
+      border: 1px solid rgba(0,212,255,0.5);
+      transition: left 0.12s ease, top 0.12s ease;
+    }
+    @media (pointer: coarse) { #cursor-dot, #cursor-ring { display: none; } }
+
+    /* ─────────────────────────────
+       NAV
+    ───────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: 72px; padding: 0 2.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: background 0.4s ease, border-color 0.4s ease, backdrop-filter 0.4s ease;
+      border-bottom: 1px solid transparent;
+      transform: translateY(-100%); opacity: 0;
+      animation: navIn 0.6s cubic-bezier(0.16,1,0.3,1) forwards 2.7s;
+    }
+    @keyframes navIn { to { transform: translateY(0); opacity: 1; } }
+    nav.scrolled {
+      background: rgba(10,10,10,0.94);
+      backdrop-filter: blur(12px);
+      border-color: rgba(0,212,255,0.08);
+    }
+
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.45rem; letter-spacing: 0.18em;
+      color: #fff; text-decoration: none;
+    }
+    .nav-logo .accent { color: var(--accent); }
+
+    .nav-links { display: flex; gap: 2.25rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none;
+      font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase;
+      transition: color 0.25s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      background: none; border: none; padding: 8px; cursor: none;
+    }
+    .hamburger span {
+      display: block; width: 22px; height: 1.5px;
+      background: #fff;
+      transition: transform 0.25s ease, opacity 0.2s ease;
+    }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+    }
+
+    /* Mobile menu */
+    #mobile-menu {
+      position: fixed; inset: 0; z-index: 99;
+      background: #0a0a0a;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2.5rem;
+      clip-path: inset(0 0 100% 0);
+      transition: clip-path 0.4s cubic-bezier(0.4,0,0.2,1), opacity 0.4s;
+      opacity: 0;
+    }
+    #mobile-menu.open { clip-path: inset(0 0 0% 0); opacity: 1; }
+    #mobile-menu a {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem,10vw,4.5rem);
+      letter-spacing: 0.1em; color: #fff;
+      text-decoration: none; text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    #mobile-menu a:hover { color: var(--accent); }
+    .menu-accent-line {
+      position: absolute; left: 2rem; top: 50%;
+      width: 2px; height: 40%;
+      transform: translateY(-50%);
+      background: linear-gradient(to bottom, transparent, var(--accent), transparent);
+      opacity: 0.3;
+    }
+    .menu-copy {
+      position: absolute; bottom: 2rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem; letter-spacing: 0.25em;
+      color: #3a3a3a; text-transform: uppercase;
+    }
+
+    /* ─────────────────────────────
+       HERO
+    ───────────────────────────── */
+    #home {
+      position: relative; height: 100vh; min-height: 600px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; background: #0a0a0a;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: #0f0f0f;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 0.6rem;
+    }
+    .hero-bg svg { color: #1e1e1e; width: 52px; height: 52px; }
+    .hero-bg span {
+      color: #1e1e1e; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem; letter-spacing: 0.22em; text-transform: uppercase;
+    }
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom, rgba(10,10,10,0.55) 0%, rgba(10,10,10,0.35) 40%, rgba(10,10,10,0.8) 80%, rgba(10,10,10,1) 100%);
+    }
+    .hero-side-line {
+      position: absolute; left: 2.5rem; top: 15%; bottom: 15%;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, rgba(0,212,255,0.4), transparent);
+      transform: scaleY(0); transform-origin: top;
+      animation: scaleIn 0.8s cubic-bezier(0.16,1,0.3,1) forwards 2.9s;
+    }
+    @keyframes scaleIn { to { transform: scaleY(1); } }
+    .hero-content {
+      position: relative; z-index: 10;
+      text-align: center; padding: 0 1.5rem;
+      max-width: 900px; width: 100%;
+    }
+    .hero-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem; letter-spacing: 0.3em;
+      color: var(--accent); text-transform: uppercase;
+      margin-bottom: 1.75rem;
+      opacity: 0;
+      animation: fadeUp 0.9s ease forwards 2.7s;
+    }
+    h1.hero-headline {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3.2rem, 10vw, 7.5rem);
+      line-height: 0.93; letter-spacing: 0.04em;
+      color: #fff; margin-bottom: 1.75rem;
+      display: flex; flex-wrap: wrap;
+      justify-content: center;
+      column-gap: 0.35em; row-gap: 0.1em;
+    }
+    .hero-word { overflow: hidden; display: inline-block; }
+    .hero-word span {
+      display: inline-block;
+      transform: translateY(110%); opacity: 0;
+      animation: slideUp 0.65s cubic-bezier(0.16,1,0.3,1) forwards;
+    }
+    .hero-sub {
+      color: var(--muted); font-size: clamp(0.9rem,2vw,1.05rem);
+      font-weight: 300; line-height: 1.75;
+      max-width: 540px; margin: 0 auto 2.75rem;
+      opacity: 0;
+      animation: fadeUp 0.7s ease forwards 3.55s;
+    }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+    .btn-outline {
+      display: inline-block; padding: 0.9rem 2.75rem;
+      border: 1px solid var(--accent); color: var(--accent);
+      text-decoration: none; font-size: 0.75rem; font-weight: 600;
+      letter-spacing: 0.26em; text-transform: uppercase;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 3.85s;
+    }
+    .btn-outline:hover {
+      background: rgba(0,212,255,0.09);
+      box-shadow: 0 0 28px rgba(0,212,255,0.35), 0 0 60px rgba(0,212,255,0.12);
+    }
+
+    .scroll-indicator {
+      position: absolute; bottom: 2.5rem; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 4.3s;
+    }
+    .scroll-indicator span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem; letter-spacing: 0.25em;
+      text-transform: uppercase; color: #3a3a3a;
+    }
+    .scroll-chevron { animation: bounce 1.6s ease-in-out infinite; }
+    @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(7px)} }
+
+    /* ─────────────────────────────
+       SECTION DIVIDER
+    ───────────────────────────── */
+    .section-divider {
+      height: 1px; width: 100%; overflow: hidden; position: relative;
+    }
+    .section-divider::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg, transparent 0%, var(--accent) 30%, var(--accent) 70%, transparent 100%);
+      box-shadow: 0 0 10px rgba(0,212,255,0.5);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 1.4s cubic-bezier(0.16,1,0.3,1);
+    }
+    .section-divider.visible::after { transform: scaleX(1); }
+
+    /* ─────────────────────────────
+       SHARED SECTION STYLES
+    ───────────────────────────── */
+    .section-wrap {
+      padding: clamp(5rem,10vw,9rem) 2rem;
+      max-width: 1200px; margin: 0 auto; width: 100%;
+    }
+    .section-label {
+      color: var(--accent); font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem; letter-spacing: 0.3em;
+      text-transform: uppercase; margin-bottom: 1rem;
+    }
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem,5vw,4rem);
+      letter-spacing: 0.05em; color: #fff;
+      line-height: 1; margin-bottom: 0;
+    }
+
+    /* Reveal on scroll */
+    .reveal {
+      opacity: 0; transform: translateY(40px);
+      transition: opacity 0.75s ease, transform 0.75s cubic-bezier(0.16,1,0.3,1);
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+    .reveal-left { opacity: 0; transform: translateX(-50px); transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.16,1,0.3,1); }
+    .reveal-left.visible { opacity: 1; transform: none; }
+    .reveal-right { opacity: 0; transform: translateX(50px); transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.16,1,0.3,1); }
+    .reveal-right.visible { opacity: 1; transform: none; }
+
+    /* ─────────────────────────────
+       ABOUT
+    ───────────────────────────── */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(2.5rem,6vw,6rem);
+      align-items: center;
+    }
+    @media (max-width: 768px) { .about-grid { grid-template-columns: 1fr; } }
+
+    .img-placeholder {
+      aspect-ratio: 3/4; background: #111;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 0.65rem;
+      border: 1px solid rgba(255,255,255,0.05);
+      position: relative; overflow: hidden;
+    }
+    .img-placeholder svg { color: #1e1e1e; width: 36px; height: 36px; }
+    .img-placeholder .ph-label {
+      color: #1e1e1e; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem; letter-spacing: 0.22em; text-transform: uppercase;
+    }
+    .corner { position: absolute; width: 48px; height: 48px; opacity: 0.6; }
+    .corner.tl { top:0; left:0; border-top: 1.5px solid var(--accent); border-left: 1.5px solid var(--accent); }
+    .corner.br { bottom:0; right:0; border-bottom: 1.5px solid var(--accent); border-right: 1.5px solid var(--accent); }
+
+    .about-label { color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase; margin-bottom: 1rem; }
+    .about-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2rem,4vw,3.5rem); letter-spacing: 0.05em; line-height: 1; color: #fff; margin-bottom: 2rem; }
+    .about-text { color: var(--muted); font-size: clamp(0.9rem,1.5vw,1rem); line-height: 1.85; font-weight: 300; margin-bottom: 3rem; }
+    .about-text strong { color: #fff; font-weight: 500; }
+
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .stat-box {
+      padding: 1.25rem;
+      background: var(--surface);
+      border-left: 2px solid var(--accent);
+      box-shadow: -4px 0 16px rgba(0,212,255,0.06);
+    }
+    .stat-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(1.4rem,3vw,2rem); font-weight: 700;
+      color: var(--accent); line-height: 1; margin-bottom: 0.4rem;
+    }
+    .stat-label {
+      font-size: 0.7rem; color: var(--muted);
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+
+    /* ─────────────────────────────
+       SERVICES
+    ───────────────────────────── */
+    .services-grid {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 1.25rem;
+    }
+    @media (max-width: 900px) { .services-grid { grid-template-columns: 1fr; } }
+
+    .service-card {
+      padding: 2.5rem 2rem;
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.05);
+      position: relative; overflow: hidden;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .service-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(0,212,255,0.12);
+    }
+    .card-top-glow {
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      box-shadow: 0 0 18px rgba(0,212,255,0.55);
+    }
+    .card-corner {
+      position: absolute; bottom: 0; right: 0; width: 32px; height: 32px;
+      border-bottom: 1px solid rgba(0,212,255,0.2);
+      border-right: 1px solid rgba(0,212,255,0.2);
+    }
+    .card-icon {
+      width: 46px; height: 46px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0,212,255,0.07);
+      border: 1px solid rgba(0,212,255,0.18);
+      margin-bottom: 1.5rem;
+    }
+    .card-icon svg { color: var(--accent); width: 22px; height: 22px; }
+    .card-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.55rem; letter-spacing: 0.07em;
+      color: #fff; line-height: 1.1; margin-bottom: 0.75rem;
+    }
+    .card-desc { color: var(--muted); font-size: 0.88rem; line-height: 1.65; font-weight: 300; margin-bottom: 1.75rem; }
+    .card-points { list-style: none; }
+    .card-points li {
+      display: flex; align-items: center; gap: 0.75rem;
+      color: var(--muted); font-size: 0.82rem; font-weight: 300;
+      padding-bottom: 0.6rem; margin-bottom: 0.6rem;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .card-points li:last-child { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+    .dot {
+      width: 4px; height: 4px; border-radius: 50%;
+      background: var(--accent); flex-shrink: 0;
+      box-shadow: 0 0 5px rgba(0,212,255,0.9);
+    }
+
+    /* ─────────────────────────────
+       TRANSFORMATIONS
+    ───────────────────────────── */
+    .trans-grid {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem;
+    }
+    @media (max-width: 900px) { .trans-grid { grid-template-columns: 1fr; } }
+
+    .trans-card {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.05);
+      overflow: hidden;
+    }
+    .trans-photos { display: flex; }
+    .trans-photo {
+      flex: 1; aspect-ratio: 3/4; background: #0e0e0e;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 0.4rem;
+      position: relative;
+    }
+    .trans-photo svg { color: #1c1c1c; width: 24px; height: 24px; }
+    .trans-photo .ph-label { color: #1c1c1c; font-family: 'JetBrains Mono', monospace; font-size: 0.55rem; letter-spacing: 0.16em; text-transform: uppercase; }
+    .photo-badge {
+      position: absolute; top: 0.6rem; left: 0.6rem;
+      padding: 0.18rem 0.55rem;
+      background: rgba(0,0,0,0.75);
+      border: 1px solid rgba(255,255,255,0.07);
+      color: #555; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.55rem; letter-spacing: 0.14em; text-transform: uppercase;
+    }
+    .photos-divider {
+      width: 1px; flex-shrink: 0;
+      background: linear-gradient(to bottom, transparent, var(--accent), transparent);
+      opacity: 0.25;
+    }
+    .trans-info { padding: 1.5rem 1.25rem; }
+    .duration-badge {
+      display: inline-flex; align-items: center;
+      padding: 0.18rem 0.65rem;
+      border: 1px solid rgba(0,212,255,0.3);
+      color: var(--accent); font-family: 'JetBrains Mono', monospace;
+      font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    .trans-quote {
+      color: #aaa; font-size: 0.88rem; line-height: 1.7;
+      font-weight: 300; font-style: italic; margin-bottom: 1.25rem;
+    }
+    .trans-footer {
+      border-top: 1px solid rgba(255,255,255,0.05);
+      padding-top: 0.85rem;
+    }
+    .trans-name { color: #fff; font-size: 0.85rem; font-weight: 500; margin-bottom: 0.15rem; }
+    .trans-program { color: #555; font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; }
+
+    /* ─────────────────────────────
+       CONTACT
+    ───────────────────────────── */
+    .contact-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: clamp(3rem,6vw,7rem); align-items: start;
+    }
+    @media (max-width: 768px) { .contact-grid { grid-template-columns: 1fr; } }
+
+    .contact-sub { color: var(--muted); font-size: 1rem; font-weight: 300; margin-top: 0.9rem; }
+    .form { display: flex; flex-direction: column; gap: 2rem; }
+    .field label {
+      display: block; color: #555;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem; letter-spacing: 0.22em;
+      text-transform: uppercase; margin-bottom: 0.3rem;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%; background: transparent; border: none;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      padding: 0.75rem 0; color: #fff;
+      font-family: 'Outfit', sans-serif; font-size: 0.95rem; font-weight: 300;
+      outline: none;
+      transition: border-color 0.25s ease;
+      appearance: none; -webkit-appearance: none;
+      border-radius: 0;
+    }
+    .field textarea { resize: none; display: block; }
+    .field select { cursor: none; }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-bottom-color: var(--accent);
+    }
+    .field select option { background: #141414; color: #fff; }
+    .submit-btn {
+      padding: 1rem 2.5rem; border: 1px solid var(--accent);
+      color: var(--accent); background: transparent;
+      font-family: 'Outfit', sans-serif; font-size: 0.75rem;
+      font-weight: 600; letter-spacing: 0.26em; text-transform: uppercase;
+      cursor: none; align-self: flex-start;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+    .submit-btn:hover {
+      background: rgba(0,212,255,0.08);
+      box-shadow: 0 0 28px rgba(0,212,255,0.35);
+    }
+    .form-success {
+      padding: 2.5rem; border: 1px solid rgba(0,212,255,0.3);
+      text-align: center; display: none;
+    }
+    .form-success-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem; letter-spacing: 0.1em;
+      color: var(--accent); margin-bottom: 0.5rem;
+    }
+    .form-success p { color: var(--muted); font-size: 0.9rem; font-weight: 300; }
+
+    .info-card {
+      padding: 2rem; background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.05);
+      display: flex; flex-direction: column; gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .info-row { display: flex; gap: 1rem; align-items: flex-start; }
+    .info-icon {
+      width: 38px; height: 38px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid rgba(0,212,255,0.2);
+      background: rgba(0,212,255,0.04);
+    }
+    .info-icon svg { color: var(--accent); width: 16px; height: 16px; }
+    .info-label { color: #555; font-family: 'JetBrains Mono', monospace; font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 0.18rem; }
+    .info-value { color: #fff; font-size: 0.9rem; font-weight: 300; }
+
+    .social-label { color: #555; font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.22em; text-transform: uppercase; margin-bottom: 1rem; }
+    .social-links { display: flex; gap: 0.75rem; }
+    .social-link {
+      width: 44px; height: 44px; display: flex;
+      align-items: center; justify-content: center;
+      border: 1px solid rgba(255,255,255,0.1); color: var(--muted);
+      text-decoration: none;
+      transition: border-color 0.25s, color 0.25s;
+    }
+    .social-link:hover { border-color: var(--accent); color: var(--accent); }
+    .social-link svg { width: 18px; height: 18px; }
+
+    /* ─────────────────────────────
+       FOOTER
+    ───────────────────────────── */
+    footer {
+      background: #0a0a0a;
+      border-top: 1px solid var(--accent);
+      box-shadow: 0 -1px 24px rgba(0,212,255,0.12);
+      padding: 3rem 2.5rem 2rem;
+    }
+    .footer-inner { max-width: 1200px; margin: 0 auto; }
+    .footer-top {
+      display: grid; grid-template-columns: 1fr auto 1fr;
+      gap: 2rem; align-items: center; margin-bottom: 2rem;
+    }
+    @media (max-width: 768px) { .footer-top { grid-template-columns: 1fr; text-align: center; } }
+    .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; letter-spacing: 0.18em; color: #fff; text-decoration: none; }
+    .footer-logo .accent { color: var(--accent); }
+    .footer-tagline { color: #3a3a3a; font-size: 0.72rem; margin-top: 0.4rem; font-weight: 300; letter-spacing: 0.06em; }
+    .footer-nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; justify-content: center; }
+    .footer-nav a {
+      color: #555; text-decoration: none;
+      font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
+      transition: color 0.25s;
+    }
+    .footer-nav a:hover { color: var(--accent); }
+    .footer-social { display: flex; gap: 0.75rem; justify-content: flex-end; }
+    @media (max-width: 768px) { .footer-social { justify-content: center; } }
+    .footer-social a {
+      width: 36px; height: 36px; display: flex;
+      align-items: center; justify-content: center;
+      border: 1px solid rgba(255,255,255,0.08); color: #555;
+      text-decoration: none; transition: border-color 0.25s, color 0.25s;
+    }
+    .footer-social a:hover { color: var(--accent); border-color: var(--accent); }
+    .footer-social svg { width: 15px; height: 15px; }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.04);
+      padding-top: 1.5rem;
+      display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 0.5rem;
+    }
+    .footer-copy { color: #3a3a3a; font-size: 0.68rem; letter-spacing: 0.05em; }
+    .footer-legal { display: flex; gap: 1.5rem; }
+    .footer-legal a { color: #3a3a3a; text-decoration: none; font-size: 0.68rem; letter-spacing: 0.1em; transition: color 0.25s; }
+    .footer-legal a:hover { color: var(--muted); }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════
+       LOADER
+  ═══════════════════════════════════ -->
+  <div id="loader" role="status" aria-label="Seite wird geladen">
+    <div class="loader-line top"></div>
+    <div class="loader-brand" id="loader-brand" aria-hidden="true"></div>
+    <div class="loader-progress-track">
+      <div class="loader-progress-bar"></div>
+    </div>
+    <div class="loader-line bottom"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════
+       CURSOR
+  ═══════════════════════════════════ -->
+  <div id="cursor-dot" aria-hidden="true"></div>
+  <div id="cursor-ring" aria-hidden="true"></div>
+
+  <!-- ═══════════════════════════════════
+       NAVIGATION
+  ═══════════════════════════════════ -->
+  <nav id="navbar">
+    <a href="#home" class="nav-logo">HELT&nbsp;<span class="accent">C</span>ARE</a>
+
+    <ul class="nav-links">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#ueber-mich">Über mich</a></li>
+      <li><a href="#angebot">Angebot</a></li>
+      <li><a href="#transformationen">Transformationen</a></li>
+      <li><a href="#kontakt">Kontakt</a></li>
+    </ul>
+
+    <button class="hamburger" id="hamburger" aria-label="Menü öffnen" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobile-menu" role="navigation" aria-label="Mobile Navigation">
+    <div class="menu-accent-line" aria-hidden="true"></div>
+    <a href="#home" class="menu-link">Home</a>
+    <a href="#ueber-mich" class="menu-link">Über mich</a>
+    <a href="#angebot" class="menu-link">Angebot</a>
+    <a href="#transformationen" class="menu-link">Transformationen</a>
+    <a href="#kontakt" class="menu-link">Kontakt</a>
+    <p class="menu-copy">HELT CARE © 2026</p>
+  </div>
+
+  <!-- ═══════════════════════════════════
+       HERO
+  ═══════════════════════════════════ -->
+  <section id="home">
+    <div class="hero-bg" aria-label="Foto folgt">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
+        <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
+        <circle cx="12" cy="13" r="4"/>
+      </svg>
+      <span>Bild folgt</span>
+    </div>
+    <div class="hero-overlay" aria-hidden="true"></div>
+    <div class="hero-side-line" aria-hidden="true"></div>
+
+    <div class="hero-content">
+      <p class="hero-label">Premium Personal Training</p>
+
+      <!-- MOTTO-OPTIONEN FÜR DEN KUNDEN:
+           1. "KEIN ZUFALL. NUR ERGEBNISSE."  ← AKTIV
+           2. "DISZIPLIN FORMT. AUSREDEN NICHT."
+           3. "DEIN KÖRPER. MEIN STANDARD."
+           4. "STÄRKE BEGINNT IM KOPF."
+           5. "PRÄZISION. DISZIPLIN. ERGEBNISSE." -->
+      <h1 class="hero-headline" id="hero-headline"></h1>
+
+      <p class="hero-sub">
+        Personal Training auf höchstem Niveau — für alle, die keine halben Sachen machen.
+      </p>
+      <a href="#kontakt" class="btn-outline">Jetzt Kontakt aufnehmen</a>
+    </div>
+
+    <div class="scroll-indicator" aria-hidden="true">
+      <span>Scroll</span>
+      <svg class="scroll-chevron" viewBox="0 0 24 24" fill="none" stroke="#00d4ff" stroke-width="2" width="18" height="18">
+        <polyline points="6 9 12 15 18 9"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════
+       DIVIDER
+  ═══════════════════════════════════ -->
+  <div class="section-divider" aria-hidden="true"></div>
+
+  <!-- ═══════════════════════════════════
+       ÜBER MICH
+  ═══════════════════════════════════ -->
+  <section id="ueber-mich">
+    <div class="section-wrap">
+      <div class="about-grid">
+        <!-- Portrait -->
+        <div class="reveal-left">
+          <div class="img-placeholder" aria-label="Portrait-Foto folgt">
+            <div class="corner tl" aria-hidden="true"></div>
+            <div class="corner br" aria-hidden="true"></div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
+              <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+            <span class="ph-label">Bild folgt</span>
+          </div>
+        </div>
+
+        <!-- Text -->
+        <div class="reveal-right">
+          <p class="about-label">Über mich</p>
+          <h2 class="about-title">DER MENSCH HINTER DEM TRAINING</h2>
+          <p class="about-text">
+            Seit über <strong>[X] Jahren</strong> begleite ich Menschen auf ihrem Weg zu einem stärkeren Körper und einem stärkeren Mindset. Mein Ansatz ist klar: keine leeren Versprechen, keine Trends — nur Methoden, die funktionieren. Präzision in der Planung. Disziplin in der Ausführung. Ergebnisse, die man sieht.
+          </p>
+          <div class="stats-grid">
+            <div class="stat-box reveal"><div class="stat-value" data-count="500" data-suffix="+">0+</div><div class="stat-label">Zufriedene Klienten</div></div>
+            <div class="stat-box reveal"><div class="stat-value" data-count="10" data-suffix="+">0+</div><div class="stat-label">Jahre Erfahrung</div></div>
+            <div class="stat-box reveal"><div class="stat-value" data-count="100" data-suffix="%">0%</div><div class="stat-label">Individuelle Betreuung</div></div>
+            <div class="stat-box reveal"><div class="stat-value" data-count="0" data-suffix="">0</div><div class="stat-label">Ausreden</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider" aria-hidden="true"></div>
+
+  <!-- ═══════════════════════════════════
+       ANGEBOT
+  ═══════════════════════════════════ -->
+  <section id="angebot">
+    <div class="section-wrap">
+      <div class="reveal" style="margin-bottom:4rem">
+        <p class="section-label">Was ich biete</p>
+        <h2 class="section-title">WAS ICH BIETE</h2>
+      </div>
+
+      <div class="services-grid">
+        <!-- Card 1 -->
+        <div class="service-card reveal">
+          <div class="card-top-glow" aria-hidden="true"></div>
+          <div class="card-corner" aria-hidden="true"></div>
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M6.5 6.5h11M6.5 6.5C5.1 6.5 4 7.6 4 9s1.1 2.5 2.5 2.5h11c1.4 0 2.5-1.1 2.5-2.5S18.9 6.5 17.5 6.5M6.5 17.5h11M6.5 17.5C5.1 17.5 4 16.4 4 15s1.1-2.5 2.5-2.5h11c1.4 0 2.5 1.1 2.5 2.5s-1.1 2.5-2.5 2.5M9 6.5V4M15 6.5V4M9 20v-2.5M15 20v-2.5"/>
+            </svg>
+          </div>
+          <h3 class="card-title">1:1 PERSONAL TRAINING</h3>
+          <p class="card-desc">Individuelles Training. Auf dich abgestimmt. Keine Kompromisse.</p>
+          <ul class="card-points">
+            <li><span class="dot" aria-hidden="true"></span>Analyse deiner Ziele</li>
+            <li><span class="dot" aria-hidden="true"></span>Maßgeschneiderte Trainingspläne</li>
+            <li><span class="dot" aria-hidden="true"></span>Regelmäßige Fortschrittskontrolle</li>
+          </ul>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="service-card reveal" style="transition-delay:0.14s">
+          <div class="card-top-glow" aria-hidden="true"></div>
+          <div class="card-corner" aria-hidden="true"></div>
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="2" y="3" width="20" height="14" rx="2"/>
+              <path d="M8 21h8M12 17v4"/>
+            </svg>
+          </div>
+          <h3 class="card-title">ONLINE COACHING</h3>
+          <p class="card-desc">Dein Training. Überall. Jederzeit. Mit voller Betreuung.</p>
+          <ul class="card-points">
+            <li><span class="dot" aria-hidden="true"></span>Digitaler Trainingsplan</li>
+            <li><span class="dot" aria-hidden="true"></span>Wöchentliche Check-ins</li>
+            <li><span class="dot" aria-hidden="true"></span>Video-Analysen & Feedback</li>
+          </ul>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="service-card reveal" style="transition-delay:0.28s">
+          <div class="card-top-glow" aria-hidden="true"></div>
+          <div class="card-corner" aria-hidden="true"></div>
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 2C6.48 2 3 6.48 3 12c0 5.52 3.48 10 9 10s9-4.48 9-10C21 6.48 17.52 2 12 2z"/>
+              <path d="M12 6v6l4 2"/>
+            </svg>
+          </div>
+          <h3 class="card-title">ERNÄHRUNGSBERATUNG</h3>
+          <p class="card-desc">Ernährung ist kein Rätsel. Sondern ein System.</p>
+          <ul class="card-points">
+            <li><span class="dot" aria-hidden="true"></span>Individuelle Ernährungspläne</li>
+            <li><span class="dot" aria-hidden="true"></span>Makro- & Mikronährstoff-Optimierung</li>
+            <li><span class="dot" aria-hidden="true"></span>Langfristige Strategien statt Crash-Diäten</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider" aria-hidden="true"></div>
+
+  <!-- ═══════════════════════════════════
+       TRANSFORMATIONEN
+  ═══════════════════════════════════ -->
+  <section id="transformationen">
+    <div class="section-wrap">
+      <div class="reveal" style="margin-bottom:4rem">
+        <p class="section-label">Erfolgsgeschichten</p>
+        <h2 class="section-title">ERGEBNISSE SPRECHEN FÜR SICH</h2>
+      </div>
+
+      <div class="trans-grid">
+        <!-- Story 1 -->
+        <article class="trans-card reveal">
+          <div class="trans-photos" aria-label="Vorher-Nachher-Fotos von Markus, 34">
+            <div class="trans-photo"><div class="photo-badge">Vorher</div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg><span class="ph-label">Bild folgt</span></div>
+            <div class="photos-divider" aria-hidden="true"></div>
+            <div class="trans-photo"><div class="photo-badge">Nachher</div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg><span class="ph-label">Bild folgt</span></div>
+          </div>
+          <div class="trans-info">
+            <div class="duration-badge">12 Wochen</div>
+            <blockquote class="trans-quote">&ldquo;In 12 Wochen hat sich nicht nur mein Körper verändert, sondern mein ganzes Mindset.&rdquo;</blockquote>
+            <div class="trans-footer"><div class="trans-name">Markus, 34</div><div class="trans-program">1:1 Personal Training</div></div>
+          </div>
+        </article>
+
+        <!-- Story 2 -->
+        <article class="trans-card reveal" style="transition-delay:0.15s">
+          <div class="trans-photos" aria-label="Vorher-Nachher-Fotos von Sarah, 28">
+            <div class="trans-photo"><div class="photo-badge">Vorher</div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg><span class="ph-label">Bild folgt</span></div>
+            <div class="photos-divider" aria-hidden="true"></div>
+            <div class="trans-photo"><div class="photo-badge">Nachher</div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg><span class="ph-label">Bild folgt</span></div>
+          </div>
+          <div class="trans-info">
+            <div class="duration-badge">16 Wochen</div>
+            <blockquote class="trans-quote">&ldquo;Ich hätte nie gedacht, dass ich das schaffe. HELT CARE hat mir gezeigt, was wirklich möglich ist.&rdquo;</blockquote>
+            <div class="trans-footer"><div class="trans-name">Sarah, 28</div><div class="trans-program">Online Coaching</div></div>
+          </div>
+        </article>
+
+        <!-- Story 3 -->
+        <article class="trans-card reveal" style="transition-delay:0.3s">
+          <div class="trans-photos" aria-label="Vorher-Nachher-Fotos von Thomas, 41">
+            <div class="trans-photo"><div class="photo-badge">Vorher</div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg><span class="ph-label">Bild folgt</span></div>
+            <div class="photos-divider" aria-hidden="true"></div>
+            <div class="trans-photo"><div class="photo-badge">Nachher</div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg><span class="ph-label">Bild folgt</span></div>
+          </div>
+          <div class="trans-info">
+            <div class="duration-badge">24 Wochen</div>
+            <blockquote class="trans-quote">&ldquo;Endlich ein Coach, der keine Kompromisse kennt. Genau das, was ich gebraucht habe.&rdquo;</blockquote>
+            <div class="trans-footer"><div class="trans-name">Thomas, 41</div><div class="trans-program">1:1 Training + Ernährung</div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider" aria-hidden="true"></div>
+
+  <!-- ═══════════════════════════════════
+       KONTAKT
+  ═══════════════════════════════════ -->
+  <section id="kontakt">
+    <div class="section-wrap">
+      <div class="reveal" style="margin-bottom:4rem">
+        <p class="section-label">Kontakt</p>
+        <h2 class="section-title">BEREIT FÜR DEN ERSTEN SCHRITT?</h2>
+        <p class="contact-sub">Schreib mir. Kein Smalltalk — nur das, was zählt.</p>
+      </div>
+
+      <div class="contact-grid">
+        <!-- Form -->
+        <div class="reveal-left">
+          <div id="form-success" class="form-success" role="alert">
+            <div class="form-success-title">NACHRICHT GESENDET</div>
+            <p>Ich melde mich in Kürze bei dir.</p>
+          </div>
+          <form class="form" id="contact-form" novalidate>
+            <div class="field">
+              <label for="name">Name *</label>
+              <input type="text" id="name" name="name" required autocomplete="name" />
+            </div>
+            <div class="field">
+              <label for="email">E-Mail *</label>
+              <input type="email" id="email" name="email" required autocomplete="email" />
+            </div>
+            <div class="field">
+              <label for="phone">Telefon (optional)</label>
+              <input type="tel" id="phone" name="phone" autocomplete="tel" />
+            </div>
+            <div class="field">
+              <label for="service">Ich interessiere mich für *</label>
+              <select id="service" name="service" required>
+                <option value="" disabled selected>Bitte auswählen</option>
+                <option value="1on1">1:1 Personal Training</option>
+                <option value="online">Online Coaching</option>
+                <option value="nutrition">Ernährungsberatung</option>
+                <option value="other">Sonstiges</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="message">Nachricht *</label>
+              <textarea id="message" name="message" rows="4" required></textarea>
+            </div>
+            <button type="submit" class="submit-btn">Nachricht senden</button>
+          </form>
+        </div>
+
+        <!-- Info -->
+        <div class="reveal-right">
+          <div class="info-card">
+            <div class="info-row">
+              <div class="info-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              </div>
+              <div><div class="info-label">E-Mail</div><div class="info-value">kontakt@heltcare.de</div></div>
+            </div>
+            <div class="info-row">
+              <div class="info-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .04h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+              </div>
+              <div><div class="info-label">Telefon</div><div class="info-value">+49 XXX XXXXXXX</div></div>
+            </div>
+            <div class="info-row">
+              <div class="info-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              </div>
+              <div><div class="info-label">Standort</div><div class="info-value">München, Deutschland</div></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="social-label">Social Media</div>
+            <div class="social-links">
+              <a href="#" class="social-link" aria-label="Instagram">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                  <path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/>
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════
+       FOOTER
+  ═══════════════════════════════════ -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div>
+          <a href="#home" class="footer-logo">HELT&nbsp;<span class="accent">C</span>ARE</a>
+          <p class="footer-tagline">Premium Personal Training</p>
+        </div>
+        <nav class="footer-nav" aria-label="Footer Navigation">
+          <a href="#home">Home</a>
+          <a href="#ueber-mich">Über mich</a>
+          <a href="#angebot">Angebot</a>
+          <a href="#transformationen">Transformationen</a>
+          <a href="#kontakt">Kontakt</a>
+        </nav>
+        <div class="footer-social">
+          <a href="#" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+              <path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2026 HELT CARE. Alle Rechte vorbehalten.</p>
+        <div class="footer-legal">
+          <a href="#">Impressum</a>
+          <a href="#">Datenschutz</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ═══════════════════════════════════
+       JAVASCRIPT
+  ═══════════════════════════════════ -->
+  <script>
+    /* ── LOADER ── */
+    const HEADLINE = "KEIN ZUFALL. NUR ERGEBNISSE.";
+    const loaderBrand = document.getElementById('loader-brand');
+    const brandText = "HELT CARE";
+    brandText.split('').forEach((char, i) => {
+      const span = document.createElement('span');
+      span.textContent = char === ' ' ? '\u00a0' : char;
+      if (char === 'C' && i === 5) span.style.color = 'var(--accent)';
+      span.style.animationDelay = (0.08 + i * 0.055) + 's';
+      loaderBrand.appendChild(span);
+    });
+    setTimeout(() => {
+      document.getElementById('loader').classList.add('hidden');
+      setTimeout(() => document.getElementById('loader').remove(), 800);
+    }, 2400);
+
+    /* ── CURSOR ── */
+    const dot = document.getElementById('cursor-dot');
+    const ring = document.getElementById('cursor-ring');
+    if (window.matchMedia('(pointer: fine)').matches) {
+      let rx = -100, ry = -100, mx = -100, my = -100;
+      document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+      const loop = () => {
+        dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+        rx += (mx - rx) * 0.14; ry += (my - ry) * 0.14;
+        ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+        requestAnimationFrame(loop);
+      };
+      loop();
+    }
+
+    /* ── NAV SCROLL ── */
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 60);
+    }, { passive: true });
+
+    /* ── HAMBURGER MENU ── */
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobile-menu');
+    let menuOpen = false;
+    const bars = hamburger.querySelectorAll('span');
+    hamburger.addEventListener('click', () => {
+      menuOpen = !menuOpen;
+      hamburger.setAttribute('aria-expanded', menuOpen);
+      mobileMenu.classList.toggle('open', menuOpen);
+      document.body.style.overflow = menuOpen ? 'hidden' : '';
+      bars[0].style.transform = menuOpen ? 'rotate(45deg) translate(4.5px, 4.5px)' : '';
+      bars[1].style.opacity = menuOpen ? '0' : '1';
+      bars[2].style.transform = menuOpen ? 'rotate(-45deg) translate(4.5px, -4.5px)' : '';
+    });
+    mobileMenu.querySelectorAll('.menu-link').forEach(link => {
+      link.addEventListener('click', () => {
+        menuOpen = false;
+        mobileMenu.classList.remove('open');
+        document.body.style.overflow = '';
+        bars[0].style.transform = bars[2].style.transform = '';
+        bars[1].style.opacity = '1';
+        hamburger.setAttribute('aria-expanded', false);
+      });
+    });
+
+    /* ── HERO HEADLINE (word-by-word stagger) ── */
+    const h1 = document.getElementById('hero-headline');
+    HEADLINE.split(' ').forEach((word, i) => {
+      const wrapper = document.createElement('span');
+      wrapper.className = 'hero-word';
+      const inner = document.createElement('span');
+      inner.textContent = word;
+      inner.style.animationDelay = (2.9 + i * 0.13) + 's';
+      wrapper.appendChild(inner);
+      h1.appendChild(wrapper);
+    });
+
+    /* ── INTERSECTION OBSERVER ── */
+    const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .section-divider');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+    revealEls.forEach(el => observer.observe(el));
+
+    /* ── COUNT-UP ANIMATION ── */
+    const statEls = document.querySelectorAll('.stat-value[data-count]');
+    const countObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const target = parseInt(el.dataset.count, 10);
+        const suffix = el.dataset.suffix || '';
+        countObserver.unobserve(el);
+        if (target === 0) { el.textContent = '0' + suffix; return; }
+        let start = null;
+        const duration = 1400;
+        const step = (ts) => {
+          if (!start) start = ts;
+          const progress = Math.min((ts - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          el.textContent = Math.round(eased * target) + suffix;
+          if (progress < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
+    }, { threshold: 0.5 });
+    statEls.forEach(el => countObserver.observe(el));
+
+    /* ── CONTACT FORM ── */
+    document.getElementById('contact-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      // TODO: wire to EmailJS / Formspree / backend
+      this.style.display = 'none';
+      document.getElementById('form-success').style.display = 'block';
+    });
+  </script>
+</body>
+</html>
